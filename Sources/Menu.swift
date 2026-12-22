@@ -49,7 +49,11 @@ extension Rack: NSMenuDelegate {
         command(menu, "Add Project…", "plus") { [weak self] in self?.addProject() }
         menu.addItem(.separator())
         let login = command(menu, "Autorun") { [weak self] in self?.autorun.toggle() }
-        login.state = autorun.enabled ? .on : .off
+        // Keep the state in the existing icon column so AppKit doesn't add a checkmark column.
+        let enabled = autorun.enabled
+        login.image = NSImage(systemSymbolName: enabled ? "checkmark.circle.fill" : "circle",
+                              accessibilityDescription: enabled ? "On" : "Off")
+        if #available(macOS 27.0, *) { login.preferredImageVisibility = .visible }
         login.toolTip = "Launch rack when you log in to macOS"
         let update = command(menu, "Check for Updates…", "arrow.triangle.2.circlepath") { [weak self] in
             self?.updater?.checkForUpdates(nil)
