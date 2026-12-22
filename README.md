@@ -12,11 +12,9 @@
 
 ## Get started
 
-macOS 14+ · Apple Command Line Tools · Swift & AppKit
+[**Download rack for macOS**](https://github.com/xinger/rack/releases/latest) · macOS 14+ · Apple Silicon & Intel
 
-```sh
-./build.sh && open rack.app
-```
+Open `rack.dmg`, drag **rack** to Applications, then launch it.
 
 **⌥ Option-click** the menu bar icon → **Add Project…** → pick a folder and enter a command like `pnpm dev`.
 
@@ -33,4 +31,6 @@ The top light shows the status of all projects and worktrees.
 | 🟡 Yellow | Some servers are running, others failed. |
 | 🔴 Red | One or more servers failed. None are running. |
 
-[Русский гайд](docs/usage.ru.md)
+Build from source with Apple Command Line Tools · `./build.sh && open rack.app`
+
+[Русский гайд](docs/usage.ru.md) · [Local releases](docs/releases.md)
