@@ -33,11 +33,12 @@ final class Rack: NSObject, NSApplicationDelegate {
     var runTerminal: (String, String) -> Void = TerminalCommand.open
     private var resumeBranches: [UUID: Set<String>] = [:]
 
+    let indicator = RackIndicator()
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item = status
-        status.button?.image = NSImage(systemSymbolName: "server.rack", accessibilityDescription: "rack")
-        status.button?.imagePosition = .imageOnly
+        if let button = status.button { indicator.install(on: button) }
         menu.delegate = self
         status.menu = menu
         do { projects = try Project.load() } catch { loadError = error }
@@ -80,8 +81,7 @@ final class Rack: NSObject, NSApplicationDelegate {
     }
 
     func updateStatus() {
-        let running = jobs.values.contains(where: \.active)
-        item?.button?.setAccessibilityLabel(running ? "rack · Running" : "rack")
+        updateIndicatorState()
         if trackingMenu { refreshIndicators(menu) }
     }
 
@@ -93,6 +93,7 @@ final class Rack: NSObject, NSApplicationDelegate {
                     self.scanning.remove(p.id)
                     if self.projects.contains(where: { $0.id == p.id && $0.path == p.path }) {
                         self.trees[p.id] = result
+                        self.updateIndicatorState()
                         if let branches = self.resumeBranches.removeValue(forKey: p.id) {
                             self.resumeWorktrees(p, branches, deadline: .now() + 5)
                         }
@@ -107,6 +108,7 @@ final class Rack: NSObject, NSApplicationDelegate {
             if let error = loadError { throw error }
             try Project.save(updated)
             projects = updated
+            updateIndicatorState()
             scan()
         } catch {
             NSAlert(error: error).runModal()
@@ -159,5 +161,17 @@ final class Rack: NSObject, NSApplicationDelegate {
         for tree in trees[project.id] ?? [] where branches.contains(tree.name) && jobs[tree.path] == nil {
             toggle(project, tree.path)
         }
+    }
+
+    private func updateIndicatorState() {
+        let running = jobs.values.contains { $0.active && !$0.stopping }
+        let failed = jobs.contains { path, job in
+            guard job.failed, !job.active else { return false }
+            return projects.contains { project in
+                project.path == path || trees[project.id]?.contains { $0.path == path } == true
+            }
+        }
+        indicator.state = failed ? (running ? .mixed : .failed) : (running ? .running : .idle)
+        item?.button?.setAccessibilityLabel("rack · " + indicator.state.rawValue)
     }
 }

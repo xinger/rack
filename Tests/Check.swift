@@ -34,6 +34,8 @@ struct Check {
         preview.projects = [p]
         preview.trees[p.id] = trees
         preview.jobs = [root: a, other: b]
+        preview.updateStatus()
+        let bothRunning = preview.indicator.state == .running
         let detected = wait { a.serverURL != nil && b.serverURL != nil }
         if detected { checkBrowserButtons(preview, p, other) }
         let first = pid(root)!, second = pid(other)!
@@ -41,9 +43,34 @@ struct Check {
         a.stop()
         let stopped = wait { !a.active && kill(first, 0) != 0 }
         let independent = b.active && kill(second, 0) == 0
+        preview.updateStatus()
+        let onlyBranch = preview.indicator.state == .running
+        let failed = Job(path: root, command: "exit 17")
+        failed.start()
+        preview.jobs[root] = failed
+        let failedWithRunning = wait { failed.failed && !failed.active }
+        preview.updateStatus()
+        let mixed = preview.indicator.state == .mixed
         b.stop()
         let clean = wait { !b.active && kill(second, 0) != 0 }
         precondition(separate && stopped && independent && clean)
+        precondition(bothRunning && onlyBranch && failedWithRunning && mixed)
+        preview.updateStatus()
+        precondition(preview.indicator.state == .failed)
+        preview.jobs[root] = a
+        preview.updateStatus()
+        precondition(preview.indicator.state == .idle)
+        preview.jobs[other] = Job(path: other, command: "exit 18")
+        preview.jobs[other]?.start()
+        precondition(wait { preview.jobs[other]?.failed == true })
+        preview.jobs[root] = failed
+        preview.updateStatus()
+        precondition(preview.indicator.state == .failed)
+        preview.projects = []
+        preview.updateStatus()
+        precondition(preview.indicator.state == .idle)
+        precondition(preview.indicator.hitTest(.zero) == nil)
+        print("PASS white, green, yellow and red rack indicator including worktrees")
         precondition(detected && a.serverURL == nil && b.serverURL == nil)
         precondition(a.output.contains("ready") && b.output.contains("ready"))
         print("PASS parallel npm servers and independent shutdown")
