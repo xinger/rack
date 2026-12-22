@@ -35,7 +35,13 @@ git archive "$commit" | tar -x -C "$stage"
 mkdir "$stage/disk"
 mv "$stage/rack.app" "$stage/disk/"
 app="$stage/disk/rack.app"
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/rack"
+archs=$(lipo -archs "$app/Contents/MacOS/rack")
+for arch in arm64 x86_64; do
+    if [[ " $archs " != *" $arch "* ]]; then
+        echo "Missing $arch in rack ($archs)" >&2
+        exit 1
+    fi
+done
 ln -s /Applications "$stage/disk/Applications"
 hdiutil create -quiet -volname rack -srcfolder "$stage/disk" -format UDZO "$stage/rack.dmg"
 hdiutil verify -quiet "$stage/rack.dmg"
