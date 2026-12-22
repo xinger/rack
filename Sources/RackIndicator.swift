@@ -8,9 +8,9 @@ final class RackIndicator: NSView {
         case mixed = "Some servers failed"
         case failed = "All servers failed"
 
-        var color: NSColor {
+        var color: NSColor? {
             switch self {
-            case .idle: return .white
+            case .idle: return nil // Keep the native dot in the menu bar’s tint.
             case .running: return NSColor(srgbRed: 0.26, green: 0.96, blue: 0.61, alpha: 1)
             case .mixed: return NSColor(srgbRed: 1, green: 0.83, blue: 0.03, alpha: 1)
             case .failed: return NSColor(srgbRed: 1, green: 0.22, blue: 0.19, alpha: 1)
@@ -36,7 +36,7 @@ final class RackIndicator: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let button = superview as? NSButton, let image = button.image else { return }
+        guard let color = state.color, let button = superview as? NSButton, let image = button.image else { return }
         let center = convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), from: button)
         // The top LED is centered 4.25 pt right and 3.25 pt up in the 18 × 14 symbol.
         let x = center.x + 4.25 * image.size.width / 18
@@ -45,7 +45,7 @@ final class RackIndicator: NSView {
         NSColor.black.withAlphaComponent(0.42).setStroke()
         dot.lineWidth = 0.55
         dot.stroke()
-        state.color.setFill()
+        color.setFill()
         dot.fill()
     }
 }
