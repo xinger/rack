@@ -6,8 +6,8 @@
 <p align="center">Run dev servers across Git worktrees from the macOS menu bar.</p>
 
 <p align="center">
-  <img src="docs/images/branches.png" width="49%" alt="Run a project and its Git worktrees side by side">
-  <img src="docs/images/logs.png" width="49%" alt="View logs or retry a failed command in Terminal">
+  <img src="docs/images/branches.png" width="49%" alt="Green light with studio-web and its feature/search worktree running">
+  <img src="docs/images/logs.png" width="49%" alt="Yellow light with View Logs and Run in Terminal for a failed server">
 </p>
 
 ## Get started
@@ -21,5 +21,16 @@ macOS 14+ · Apple Command Line Tools · Swift & AppKit
 **⌥ Option-click** the menu bar icon → **Add Project…** → pick a folder and enter a command like `pnpm dev`.
 
 **Click** to start or stop. **Hover** for worktrees and logs. **↗** opens the local URL.
+
+## Menu bar indicator
+
+The top light shows the status of all projects and worktrees.
+
+| Light | Meaning |
+| --- | --- |
+| ⚫ Black or ⚪ white | All stopped. The light matches the icon. |
+| 🟢 Green | Running without errors. |
+| 🟡 Yellow | Some servers are running, others failed. |
+| 🔴 Red | One or more servers failed. None are running. |
 
 [Русский гайд](docs/usage.ru.md)
