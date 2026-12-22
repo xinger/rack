@@ -35,4 +35,4 @@ The top light shows the status of all projects and worktrees.
 
 Build from source with Apple Command Line Tools · `./build.sh && open rack.app`
 
-[Русский гайд](docs/usage.ru.md) · [Local releases](docs/releases.md)
+[Local releases](docs/releases.md)
