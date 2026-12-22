@@ -36,6 +36,7 @@ final class Rack: NSObject, NSApplicationDelegate {
 
     let indicator = RackIndicator()
     var updater: SPUStandardUpdaterController?
+    var autorun = Autorun()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

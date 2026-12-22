@@ -48,6 +48,9 @@ extension Rack: NSMenuDelegate {
         }
         command(menu, "Add Project…", "plus") { [weak self] in self?.addProject() }
         menu.addItem(.separator())
+        let login = command(menu, "Autorun") { [weak self] in self?.autorun.toggle() }
+        login.state = autorun.enabled ? .on : .off
+        login.toolTip = "Launch rack when you log in to macOS"
         let update = command(menu, "Check for Updates…", "arrow.triangle.2.circlepath") { [weak self] in
             self?.updater?.checkForUpdates(nil)
         }

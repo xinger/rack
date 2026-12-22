@@ -1,6 +1,7 @@
 import Foundation
 import Darwin
 import AppKit
+import ServiceManagement
 
 @main
 struct Check {
@@ -80,10 +81,11 @@ struct Check {
         c.start()
         precondition(wait { c.failed && c.output.contains("OOPS") && !c.active })
         print("PASS stderr and failed exit")
+        checkAutorun()
         let app = Rack()
         app.rebuild(modifiers: [])
         precondition(app.menu.items.allSatisfy { !$0.isEnabled })
-        let actions = ["Add Project…", "Check for Updates…", "Quit rack"]
+        let actions = ["Add Project…", "Autorun", "Check for Updates…", "Quit rack"]
         app.rebuild(modifiers: .option)
         precondition(titles(app.menu) == actions)
         app.projects = [p]
@@ -241,5 +243,39 @@ struct Check {
         precondition(actual == dir && message == "it's ok\n")
         precondition(!FileManager.default.fileExists(atPath: script.path))
         print("PASS live failure actions, correct worktree, shell quoting and cleanup")
+    }
+
+    static func checkAutorun() {
+        let app = Rack()
+        var status = SMAppService.Status.notRegistered
+        var openedSettings = false
+        app.autorun = Autorun(status: { status }, register: { status = .enabled },
+                              unregister: { status = .notRegistered }, openSettings: { openedSettings = true })
+        func item() -> NSMenuItem {
+            app.rebuild(modifiers: .option)
+            return app.menu.item(withTitle: "Autorun")!
+        }
+        func click() {
+            app.menu.performActionForItem(at: app.menu.indexOfItem(withTitle: "Autorun"))
+        }
+        precondition(item().state == .off)
+        click()
+        precondition(status == .enabled && item().state == .on)
+        click()
+        precondition(status == .notRegistered && item().state == .off)
+        status = .enabled
+        precondition(item().state == .on)
+        status = .requiresApproval
+        precondition(item().state == .off && !openedSettings)
+        click()
+        precondition(openedSettings && status == .requiresApproval)
+        openedSettings = false
+        status = .notRegistered
+        app.autorun.register = { status = .requiresApproval }
+        click()
+        precondition(openedSettings && item().state == .off)
+        app.rebuild(modifiers: [])
+        precondition(app.menu.item(withTitle: "Autorun") == nil && app.jobs.isEmpty)
+        print("PASS Autorun toggle, system changes, approval and Option-only visibility")
     }
 }
