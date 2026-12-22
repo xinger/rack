@@ -62,6 +62,14 @@ ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/rack.zip"
 ditto -x -k "$stage/rack.zip" "$stage/check"
 codesign --verify --deep --strict --all-architectures "$stage/check/rack.app"
 
+# Verify startup in the extracted copy, leaving the signed deliverables untouched.
+swiftc -parse-as-library -module-cache-path "$stage/.build/cache" -F "$sparkle" \
+    -Xlinker -rpath -Xlinker @executable_path/../Frameworks "$stage/Tests/CheckUpdater.swift" -o "$stage/smoke"
+testApp="$stage/check/rack.app"
+mv "$stage/smoke" "$testApp/Contents/MacOS/rack"
+codesign --force --sign - "$testApp"
+"$testApp/Contents/MacOS/rack"
+
 # The stable GitHub URL serves the latest feed. Each ZIP stays pinned to its tag.
 url="${feed%/latest/download/appcast.xml}/download/$tag/"
 mkdir "$stage/update"
