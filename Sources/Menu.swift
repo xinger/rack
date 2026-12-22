@@ -48,13 +48,7 @@ extension Rack: NSMenuDelegate {
         }
         command(menu, "Add Project…", "plus") { [weak self] in self?.addProject() }
         menu.addItem(.separator())
-        let login = command(menu, "Autorun") { [weak self] in self?.autorun.toggle() }
-        // Keep the state in the existing icon column so AppKit doesn't add a checkmark column.
-        let enabled = autorun.enabled
-        login.image = NSImage(systemSymbolName: enabled ? "checkmark.circle.fill" : "circle",
-                              accessibilityDescription: enabled ? "On" : "Off")
-        if #available(macOS 27.0, *) { login.preferredImageVisibility = .visible }
-        login.toolTip = "Launch rack when you log in to macOS"
+        addAutorunMenu()
         let update = command(menu, "Check for Updates…", "arrow.triangle.2.circlepath") { [weak self] in
             self?.updater?.checkForUpdates(nil)
         }
@@ -168,5 +162,17 @@ extension Rack: NSMenuDelegate {
             self.runTerminal(job.path, job.command)
         }
         item.submenu = sub
+    }
+
+    private func addAutorunMenu() {
+        let item = menu.addItem(withTitle: "Autorun", action: nil, keyEquivalent: "")
+        let options = NSMenu(title: item.title)
+        options.autoenablesItems = false
+        let enabled = autorun.enabled
+        for (title, value) in [("On", true), ("Off", false)] {
+            let choice = command(options, title) { [weak self] in self?.autorun.setEnabled(value) }
+            choice.state = enabled == value ? .on : .off
+        }
+        item.submenu = options
     }
 }

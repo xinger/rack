@@ -20,7 +20,7 @@ Open `rack.dmg`, drag **rack** to Applications, then launch it.
 
 **Click** to start or stop. **Hover** for worktrees and logs. **↗** opens the local URL.
 
-**⌥ Option-click → Autorun** starts rack at login. Servers stay stopped until you start them.
+**⌥ Option-click → Autorun → On** starts rack at login. Servers stay stopped until you start them.
 
 rack checks for updates daily. **⌥ Option-click → Check for Updates…** to check now.
 

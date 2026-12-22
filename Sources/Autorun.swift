@@ -9,14 +9,15 @@ struct Autorun {
 
     var enabled: Bool { status() == .enabled }
 
-    func toggle() {
+    func setEnabled(_ value: Bool) {
+        let current = status()
+        guard value != (current == .enabled) else { return }
         do {
-            switch status() {
-            case .enabled:
+            if !value {
                 try unregister()
-            case .requiresApproval:
+            } else if current == .requiresApproval {
                 openSettings()
-            default:
+            } else {
                 try register()
                 if status() == .requiresApproval { openSettings() }
             }

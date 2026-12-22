@@ -251,37 +251,43 @@ struct Check {
         var openedSettings = false
         app.autorun = Autorun(status: { status }, register: { status = .enabled },
                               unregister: { status = .notRegistered }, openSettings: { openedSettings = true })
-        func item() -> NSMenuItem {
+        func options(_ selected: String) -> NSMenu {
             app.rebuild(modifiers: .option)
-            return app.menu.item(withTitle: "Autorun")!
+            let item = app.menu.item(withTitle: "Autorun")!
+            precondition(item.state == .off && item.image == nil && item.hasSubmenu)
+            let sub = item.submenu!
+            precondition(titles(sub) == ["On", "Off"])
+            precondition(sub.items.filter { $0.state == .on }.map(\.title) == [selected])
+            return sub
         }
-        func click() {
-            app.menu.performActionForItem(at: app.menu.indexOfItem(withTitle: "Autorun"))
-        }
-        let off = item()
+        let off = options("Off")
         let width = app.menu.size.width
-        precondition(off.state == .off && off.image?.accessibilityDescription == "Off")
-        click()
-        let on = item()
-        precondition(status == .enabled && on.state == .off && on.image?.accessibilityDescription == "On")
-        precondition(on.image?.size == off.image?.size && app.menu.size.width == width)
-        precondition(on.image?.tiffRepresentation != off.image?.tiffRepresentation)
-        print("PASS Autorun keeps the same icon size and menu width", width)
-        click()
-        precondition(status == .notRegistered && item().image?.accessibilityDescription == "Off")
+        off.performActionForItem(at: 1)
+        precondition(status == .notRegistered)
+        off.performActionForItem(at: 0)
+        precondition(status == .enabled)
+        let on = options("On")
+        precondition(app.menu.size.width == width)
+        on.performActionForItem(at: 0)
+        precondition(status == .enabled)
+        on.performActionForItem(at: 1)
+        precondition(status == .notRegistered)
         status = .enabled
-        precondition(item().image?.accessibilityDescription == "On")
+        _ = options("On")
         status = .requiresApproval
-        precondition(item().image?.accessibilityDescription == "Off" && !openedSettings)
-        click()
+        let pending = options("Off")
+        pending.performActionForItem(at: 1)
+        precondition(!openedSettings)
+        pending.performActionForItem(at: 0)
         precondition(openedSettings && status == .requiresApproval)
         openedSettings = false
         status = .notRegistered
         app.autorun.register = { status = .requiresApproval }
-        click()
-        precondition(openedSettings && item().image?.accessibilityDescription == "Off")
+        options("Off").performActionForItem(at: 0)
+        precondition(openedSettings)
+        _ = options("Off")
         app.rebuild(modifiers: [])
         precondition(app.menu.item(withTitle: "Autorun") == nil && app.jobs.isEmpty)
-        print("PASS Autorun toggle, system changes, approval and Option-only visibility")
+        print("PASS Autorun submenu, On/Off selection, approval, Option-only visibility, width", width)
     }
 }
