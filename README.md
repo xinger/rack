@@ -20,6 +20,8 @@ Open `rack.dmg`, drag **rack** to Applications, then launch it.
 
 **Click** to start or stop. **Hover** for worktrees and logs. **↗** opens the local URL.
 
+rack checks for updates daily. **⌥ Option-click → Check for Updates…** to check now.
+
 ## Menu bar indicator
 
 The top light shows the status of all projects and worktrees.

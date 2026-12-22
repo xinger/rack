@@ -19,5 +19,6 @@ JS
 git -C "$root" add web
 git -C "$root" -c user.name=Test -c user.email=test@example.invalid commit --no-gpg-sign -qm initial
 git -C "$root" worktree add -qb feature/demo "$fixture/other tree"
-swiftc -module-cache-path .build/cache -parse-as-library Sources/*.swift Tests/Check.swift -D CHECK -o .build/check
+sparkle=$(./sparkle.sh)
+swiftc -F "$sparkle" -Xlinker -rpath -Xlinker "$sparkle" -module-cache-path .build/cache -parse-as-library Sources/*.swift Tests/Check.swift -D CHECK -o .build/check
 .build/check "$fixture"

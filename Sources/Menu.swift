@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 private func statusColor(_ job: Job?) -> NSColor {
     guard let job else { return .systemGray }
     if job.stopping { return .systemOrange }
@@ -47,6 +48,10 @@ extension Rack: NSMenuDelegate {
         }
         command(menu, "Add Project…", "plus") { [weak self] in self?.addProject() }
         menu.addItem(.separator())
+        let update = command(menu, "Check for Updates…", "arrow.triangle.2.circlepath") { [weak self] in
+            self?.updater?.checkForUpdates(nil)
+        }
+        update.isEnabled = updater?.updater.canCheckForUpdates == true
         command(menu, "Quit rack", "power") { NSApp.terminate(nil) }
     }
 

@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 
 #if !CHECK
 @main
@@ -34,6 +35,7 @@ final class Rack: NSObject, NSApplicationDelegate {
     private var resumeBranches: [UUID: Set<String>] = [:]
 
     let indicator = RackIndicator()
+    var updater: SPUStandardUpdaterController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -44,6 +46,7 @@ final class Rack: NSObject, NSApplicationDelegate {
         do { projects = try Project.load() } catch { loadError = error }
         updateStatus()
         installEditingShortcuts()
+        updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
         if let ids = ProcessInfo.processInfo.environment["RACK_RESUME_PROJECTS"] {
             unsetenv("RACK_RESUME_PROJECTS")
             resumeProjects(ids)

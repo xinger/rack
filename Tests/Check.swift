@@ -83,7 +83,7 @@ struct Check {
         let app = Rack()
         app.rebuild(modifiers: [])
         precondition(app.menu.items.allSatisfy { !$0.isEnabled })
-        let actions = ["Add Project…", "Quit rack"]
+        let actions = ["Add Project…", "Check for Updates…", "Quit rack"]
         app.rebuild(modifiers: .option)
         precondition(titles(app.menu) == actions)
         app.projects = [p]

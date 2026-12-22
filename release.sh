@@ -16,8 +16,21 @@ commit=$(git rev-parse HEAD)
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || exit 1
 tag="v$version"
+feed=$(plutil -extract SUFeedURL raw Info.plist)
+build=$(plutil -extract CFBundleVersion raw Info.plist)
+account=$(plutil -extract CFBundleIdentifier raw Info.plist)
+export RACK_BUILD_ROOT="$PWD/.build"
+sparkle=$(./sparkle.sh)
+if [[ "$("$sparkle/bin/generate_keys" --account "$account" -p)" != "$(plutil -extract SUPublicEDKey raw Info.plist)" ]]; then
+    echo "Missing or mismatched Sparkle signing key for $account." >&2
+    exit 1
+fi
 if [[ "${1:-}" == --publish ]]; then
     repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+    if [[ "$feed" != "https://github.com/$repo/releases/latest/download/appcast.xml" ]]; then
+        echo "The Sparkle feed does not match $repo." >&2
+        exit 1
+    fi
     if [[ "$(gh api "repos/$repo/commits/main" --jq .sha)" != "$commit" ]]; then
         echo "Push this commit to $repo on main first." >&2
         exit 1
@@ -47,14 +60,27 @@ hdiutil create -quiet -volname rack -srcfolder "$stage/disk" -format UDZO "$stag
 hdiutil verify -quiet "$stage/rack.dmg"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/rack.zip"
 ditto -x -k "$stage/rack.zip" "$stage/check"
-codesign --verify --strict --all-architectures "$stage/check/rack.app"
+codesign --verify --deep --strict --all-architectures "$stage/check/rack.app"
 
-mv "$stage/rack.dmg" "$stage/rack.zip" "$out/"
-(cd "$out" && shasum -a 256 rack.dmg rack.zip > SHA256SUMS)
+# The stable GitHub URL serves the latest feed. Each ZIP stays pinned to its tag.
+url="${feed%/latest/download/appcast.xml}/download/$tag/"
+mkdir "$stage/update"
+mv "$stage/rack.zip" "$stage/update/"
+cp "$stage/docs/release-notes/$version.md" "$stage/update/rack.md"
+"$sparkle/bin/generate_appcast" --account "$account" --versions "$build" \
+    --download-url-prefix "$url" --embed-release-notes "$stage/update"
+xml="$stage/update/appcast.xml"
+"$sparkle/bin/sign_update" --account "$account" --verify "$xml"
+grep -Fq "url=\"${url}rack.zip\"" "$xml"
+grep -Fq "<sparkle:version>$build</sparkle:version>" "$xml"
+grep -Fq 'sparkle:edSignature=' "$xml"
+
+mv "$stage/rack.dmg" "$stage/update/rack.zip" "$xml" "$out/"
+(cd "$out" && shasum -a 256 rack.dmg rack.zip appcast.xml > SHA256SUMS)
 echo "Built rack $version in $out"
 
 if [[ "${1:-}" == --publish ]]; then
     gh release create "$tag" --repo "$repo" --target "$commit" --title "rack $version" \
         --notes-file "docs/release-notes/$version.md" \
-        "$out/rack.dmg" "$out/rack.zip" "$out/SHA256SUMS"
+        "$out/rack.dmg" "$out/rack.zip" "$out/appcast.xml" "$out/SHA256SUMS"
 fi

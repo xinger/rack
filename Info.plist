@@ -5,8 +5,8 @@
     <key>CFBundleName</key><string>rack</string>
     <key>CFBundleIdentifier</key><string>dev.xinger.rack</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>1</string>
-    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleShortVersionString</key><string>1.1</string>
     <key>CFBundleIconFile</key><string>rack.icns</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -15,4 +15,11 @@
     <key>NSDocumentsFolderUsageDescription</key><string>rack needs access to run your command in the selected project folder.</string>
     <key>NSDesktopFolderUsageDescription</key><string>rack needs access to run your command in the selected project folder.</string>
     <key>NSDownloadsFolderUsageDescription</key><string>rack needs access to run your command in the selected project folder.</string>
+    <key>SUFeedURL</key><string>https://github.com/xinger/rack/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>iPkmRCkyWHrQEemJn/pzWiMADrWL5tnpDEMLavV96hY=</string>
+    <key>SURequireSignedFeed</key><true/>
+    <key>SURequireFeedBundleIdentifier</key><true/>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUScheduledCheckInterval</key><integer>86400</integer>
+    <key>SUAllowsAutomaticUpdates</key><false/>
 </dict></plist>
