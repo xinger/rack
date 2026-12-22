@@ -1,0 +1,3 @@
+.build/
+rack.app/
+.DS_Store
